@@ -1,72 +1,36 @@
-# wangyu-portfolio-site
+# 王玉作品集
 
-王玉的个人作品集网站 —— 视频后期 / Motion & AIGC。
+2026 求职作品集本地预览版。职业定位：视频动画制作 × 制作流程与技术实现 × AIGC 内容生产。
 
-线上地址：<https://wyucn.com>（同一份产物也可从 <https://wyucn.github.io> 访问，canonical 统一指向 `wyucn.com`）
+正式域名 https://wyucn.com 。当前改版在 `codex/portfolio-2026` 分支，仅同步代码，尚未发布。`main` 上的 GitHub Actions 会部署 GitHub Pages；合并前须由王玉确认预览。
 
-这是当前正式维护的单页作品集，页面依次包含 Hero、Showreel、Selected Frames 横向画廊、五个项目、关于我和联系方式。
+## 页面与内容
 
-生产版本采用固定深色电影感长页：墨黑承担环境与内容背景，暖纸白用于主要文字和 CTA，玉青 `#83E2CA` 用于品牌与交互状态。全屏影像 Hero 建立职业识别，标题从首屏中央随滚动缩放归位，王玉的手写签名以玉青路径在标题后方逐渐写出；Showreel 后使用六张代表帧组成滚动驱动的横向影集。左上保留斜体 `WANGYU` 字标，页尾不重复签名。
+首页：作品精选视频、四个核心案例、两个补充案例、制作背景与联系。
 
-移动端保留同一叙事顺序，并将桌面 hover 与滚动编舞转换为原生触摸交互：项目界面和代表帧可横向吸附浏览，不劫持页面纵向滚动。
+独立案例：海豚奇兵、时光小镇、海豚课程动画、蓝莓概念广告、品牌与产品动效、AI 制作工作流。内容统一维护于 `src/data/portfolio.ts`，联系方式与域名维护于 `src/lib/site.ts`。
 
-C 盘中的纯静态版本仅保留为历史视觉原型。当前功能、内容、SEO 和部署均以本仓库为准。
+保留已有 Next.js 16 / React 19 / TypeScript / Tailwind CSS 4，采用 App Router 静态导出。当前页面不依赖滚动劫持、预加载遮罩或自定义光标。原有未使用组件保留作历史参考。
 
-## 技术栈
-
-- [Next.js 16](https://nextjs.org)（App Router，静态导出 `output: "export"`）
-- React 19 + TypeScript
-- [Tailwind CSS 4](https://tailwindcss.com)
-- [GSAP](https://gsap.com) —— 滚动触发与入场动画
-
-## 本地开发
+## 开发与预览
 
 ```bash
-npm install      # 安装依赖
-npm run dev      # 启动开发服务器 http://localhost:3000
-npm run lint     # 代码检查
-npm run build    # 生产构建与静态导出
+npm install
+npm run dev
+npm run lint
+npx tsc --noEmit
+npm run build
 ```
 
-## 构建与部署
+构建产物为 `out/`，应使用支持目录 `index.html` 和视频 Range 请求的静态服务器预览。项目页已在构建时生成，使用尾部斜杠。修改 Next.js API 前先阅读 `node_modules/next/dist/docs/`。
 
-```bash
-npm run build    # 静态导出，产物在 out/ 目录
-```
+视频点击后才加载，采用原生 controls、移动端内联播放、离屏暂停及单视频播放。网站版本为压缩预览，原始视频保留在本地素材目录。蓝莓广告按现存 480p 显示；海豚奇兵为无配音音效的个人镜头精选，非完整 PV。
 
-本项目使用 `output: "export"`，构建产物为纯静态文件（`out/`）。`out/` 与 `.next/` 都是忽略的生成目录，不提交到 Git。
+## 内容与发布约束
 
-推送到 `main` 后，[GitHub Actions](.github/workflows/deploy.yml) 使用 Node.js 22 执行 `npm ci` 和 `npm run build`，再将 `out/` 自动部署到 GitHub Pages。其他静态托管也可直接使用同一构建产物。
+- 内部 AI 人力变化为测试结果，不代表正式量产；持续使用人数为约 7—8 人。
+- 新整理的网盘展示目录目前在本地，尚未上传云端。网站网盘入口仍指向用户提供的原有分享。
+- 两版 PDF 简历保留在本地展示目录，不随公开仓库上传私人联系方式。
+- 新增封面来自原有视频帧，未生成虚构项目画面。
 
-## 当前内容状态与后续完善
-
-- Hero 背景视频、Hero 海报、Showreel 视频、Showreel 海报、Selected Frames 六张代表帧和头像均已使用真实媒体。
-- 五个项目（Post Studio、A111n、Qwen3-TTS Studio、Formula Frame、PPT2AE）均已接入隔离或脱敏后的真实界面。
-- 五个项目都提供公开 GitHub 外链；`access` 字段须与仓库实际可见性一致，改动仓库可见性后要同步该字段，否则卡片会误标 PRIVATE GITHUB。
-- 项目名称须与仓库名一致（例如 `A111n`，非 `A11IN`），`data/projects.ts` 与 `components/Works.tsx` 内的界面文字要一起改。
-- 尚未加入可公开的 PDF 简历；补充后应在联系区增加下载入口。
-- 当前公开的社媒为哔哩哔哩与 GitHub；其他平台应在本人确认真实主页后再添加。
-- `components/Experience.tsx` 与 `components/Capabilities.tsx` 未接入 `app/page.tsx`，不参与线上渲染，请勿据其内容判断站点实际内容。
-- 后续优先补充 Selected Frames 的原始高清截图，以及更清楚的制作过程和职责证据。
-
-## 设计与内容文档
-
-- [`docs/视觉系统-当前生产基线-v4.md`](docs/视觉系统-当前生产基线-v4.md)：唯一现行视觉与交互规范。
-- [`docs/招聘向网站文案-长文案素材库-v2.md`](docs/招聘向网站文案-长文案素材库-v2.md)：长文案素材库，线上采用压缩版本，不保证逐字一致。
-- `docs/archive/`：已废止的配色方案、视觉研究与历史整合记录，不作为生产实现依据。
-
-## 目录结构
-
-```
-src/
-  app/          页面、布局、全局样式、SEO 文件（sitemap / robots / OG 图）
-  components/   Hero、Showreel、SelectedFrames、Works、About、Footer 等线上区块
-                （Experience、Capabilities 保留但未接入页面）
-  data/         作品等内容数据（与组件分离，便于维护）
-  lib/          站点 URL、SEO 文案和公开社媒常量
-public/
-  images/       头像、Hero / Showreel 海报、Selected Frames 与脱敏项目界面
-  videos/       Hero 背景与 Showreel 视频
-docs/           当前视觉基线、文案素材与历史归档
-.github/        GitHub Pages 自动构建与部署工作流
-```
+当前视觉与验收说明见 `docs/作品集改版-2026.md`。旧版设计文档仅作历史参考。
