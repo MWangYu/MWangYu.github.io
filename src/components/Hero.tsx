@@ -24,7 +24,10 @@ type NavigatorWithConnection = Navigator & {
 };
 
 type WindowWithIdleCallback = Window & {
-  requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number;
+  requestIdleCallback?: (
+    callback: () => void,
+    options?: { timeout: number },
+  ) => number;
   cancelIdleCallback?: (handle: number) => void;
 };
 
@@ -55,41 +58,16 @@ export default function Hero() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    let preloaderPending = false;
-    try {
-      preloaderPending = !sessionStorage.getItem("wy-preloaded");
-    } catch {
-      preloaderPending = false;
-    }
-
-    const play = () =>
-      gsap.context(() => {
-        gsap.from(".hero-reveal", {
-          y: 34,
-          opacity: 0,
-          duration: 0.9,
-          stagger: 0.09,
-          ease: "power3.out",
-        });
-      }, sectionRef);
-
-    // 首访有开场幕布：等幕布开始升起再播入场动画，避免被遮挡浪费。
-    if (!preloaderPending) {
-      const ctx = play();
-      return () => ctx.revert();
-    }
-
-    let ctx: gsap.Context | undefined;
-    const onPreloaderDone = () => {
-      ctx = play();
-    };
-    window.addEventListener("wy:preloader-done", onPreloaderDone, {
-      once: true,
-    });
-    return () => {
-      window.removeEventListener("wy:preloader-done", onPreloaderDone);
-      ctx?.revert();
-    };
+    const ctx = gsap.context(() => {
+      gsap.from(".hero-reveal", {
+        y: 24,
+        opacity: 0,
+        duration: 0.8,
+        stagger: 0.08,
+        ease: "power3.out",
+      });
+    }, sectionRef);
+    return () => ctx.revert();
   }, []);
 
   useEffect(() => {
@@ -125,6 +103,12 @@ export default function Hero() {
 
     const setupScrollTimeline = (isMobile: boolean) => {
       const ctx = gsap.context(() => {
+        gsap.set(titleSlot, {
+          position: "relative",
+          top: "auto",
+          left: "auto",
+          transform: "none",
+        });
         const getStartMetrics = () => {
           const slotRect = titleSlot.getBoundingClientRect();
           const stageRect = stage.getBoundingClientRect();
@@ -268,24 +252,21 @@ export default function Hero() {
       () => setupScrollTimeline(false),
     );
 
-    mm.add(
-      "(prefers-reduced-motion: reduce), (max-height: 680px)",
-      () => {
-        const ctx = gsap.context(() => {
-          gsap.set(titleMotion, { clearProps: "transform" });
-          gsap.set(signaturePath, {
-            strokeDasharray: 1,
-            strokeDashoffset: 0,
-            opacity: 0.68,
-          });
-          gsap.set(".hero-supporting", {
-            clearProps: "opacity,visibility,transform",
-          });
-        }, section);
+    mm.add("(prefers-reduced-motion: reduce), (max-height: 680px)", () => {
+      const ctx = gsap.context(() => {
+        gsap.set(titleMotion, { clearProps: "transform" });
+        gsap.set(signaturePath, {
+          strokeDasharray: 1,
+          strokeDashoffset: 0,
+          opacity: 0.68,
+        });
+        gsap.set(".hero-supporting", {
+          clearProps: "opacity,visibility,transform",
+        });
+      }, section);
 
-        return () => ctx.revert();
-      },
-    );
+      return () => ctx.revert();
+    });
 
     return () => mm.revert();
   }, []);
@@ -295,7 +276,9 @@ export default function Hero() {
     const video = videoRef.current;
     if (!section || !video) return;
 
-    const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const reducedMotionQuery = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    );
     const connection = getConnection();
     const idleWindow = window as WindowWithIdleCallback;
     let sourceMounted = false;
@@ -310,13 +293,12 @@ export default function Hero() {
       const effectiveType = connection?.effectiveType;
       return Boolean(
         connection?.saveData ||
-          (effectiveType && ["slow-2g", "2g", "3g"].includes(effectiveType)),
+        (effectiveType && ["slow-2g", "2g", "3g"].includes(effectiveType)),
       );
     };
 
     const canUseVideo = () =>
-      !reducedMotionQuery.matches &&
-      !hasConstrainedConnection();
+      !reducedMotionQuery.matches && !hasConstrainedConnection();
 
     const syncPausedState = () => {
       if (!disposed) setVideoPaused(video.paused);
@@ -386,7 +368,9 @@ export default function Hero() {
     const scheduleVideo = () => {
       cancelScheduledMount();
       if (idleWindow.requestIdleCallback) {
-        idleHandle = idleWindow.requestIdleCallback(mountVideo, { timeout: 1600 });
+        idleHandle = idleWindow.requestIdleCallback(mountVideo, {
+          timeout: 1600,
+        });
       } else {
         timeoutHandle = window.setTimeout(mountVideo, 700);
       }
@@ -493,7 +477,9 @@ export default function Hero() {
       <div ref={stageRef} className="hero-stage">
         <div
           className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: "url('/images/hero-background-poster.jpg')" }}
+          style={{
+            backgroundImage: "url('/images/hero-background-poster.jpg')",
+          }}
           aria-hidden="true"
         >
           <video
@@ -552,10 +538,16 @@ export default function Hero() {
             autoResumeDelay={2200}
           />
         </ViewportEffect>
-        <div className="ascii-scanlines pointer-events-none absolute inset-0 z-[2]" aria-hidden="true" />
+        <div
+          className="ascii-scanlines pointer-events-none absolute inset-0 z-[2]"
+          aria-hidden="true"
+        />
 
-        <pre className="ascii-telemetry pointer-events-none absolute right-[3.2vw] top-[18%] z-[6] hidden text-[9px] font-bold leading-[1.55] tracking-[0.12em] text-[#83e2ca]/42 xl:block" aria-hidden="true">
-{`+------------------------+
+        <pre
+          className="ascii-telemetry pointer-events-none absolute right-[3.2vw] top-[18%] z-[6] hidden text-[9px] font-bold leading-[1.55] tracking-[0.12em] text-[#83e2ca]/42 xl:block"
+          aria-hidden="true"
+        >
+          {`+------------------------+
 | WY_SYS :: CHANNEL_01  |
 | FRAME    024.00       |
 | SIGNAL   [||||||||..] |
@@ -566,9 +558,13 @@ export default function Hero() {
 
         <div className="shell relative z-10 flex min-h-[100svh] flex-col pb-6 pt-24 md:pb-8 md:pt-28">
           <div className="hero-reveal flex max-w-[34rem] items-start gap-2.5 font-mono text-[9px] font-bold leading-[1.55] tracking-[0.13em] text-white/65 uppercase">
-            <span className="mt-[.38em] h-[7px] w-[7px] shrink-0 rounded-full bg-[#83e2ca] shadow-[0_0_0_5px_rgba(131,226,202,.1)]" aria-hidden="true" />
+            <span
+              className="mt-[.38em] h-[7px] w-[7px] shrink-0 rounded-full bg-[#83e2ca] shadow-[0_0_0_5px_rgba(131,226,202,.1)]"
+              aria-hidden="true"
+            />
             <span className="copy-pretty">
-              王玉 / <span className="keep-phrase">MOTION DESIGN</span> · <span className="keep-phrase">CREATIVE TOOLS</span>
+              王玉 / <span className="keep-phrase">MOTION DESIGN</span> ·{" "}
+              <span className="keep-phrase">AIGC CREATION</span>
             </span>
           </div>
 
@@ -578,7 +574,7 @@ export default function Hero() {
                 王玉 / WANGYU
               </p>
               <p className="mt-1.5 font-mono text-[11px] font-bold tracking-[0.09em] text-[#83e2ca] uppercase">
-                Motion Design · Creative Tools
+                视频动画制作 · AIGC 内容生产
               </p>
             </div>
             <a
@@ -593,15 +589,34 @@ export default function Hero() {
             <p className="hero-supporting mb-4 font-mono text-[9px] font-bold tracking-[0.14em] text-[#83e2ca] uppercase">
               WANGYU / 2026
             </p>
-            <div ref={titleSlotRef} className="relative w-fit max-w-[900px]">
-              <div ref={titleMotionRef} className="hero-title-motion relative will-change-transform">
+            <div
+              ref={titleSlotRef}
+              className="hero-title-slot relative w-fit max-w-[900px]"
+            >
+              <div
+                ref={titleMotionRef}
+                className="hero-title-motion relative will-change-transform"
+              >
                 <h1 className="hero-title-heading relative z-10 max-w-[900px] font-sans text-[clamp(3.25rem,6.8vw,7.25rem)] font-extrabold leading-[1.02] tracking-[-0.045em] max-[520px]:text-[clamp(2.65rem,13.5vw,3.6rem)] max-[520px]:leading-[1.06] max-[520px]:tracking-[-0.035em]">
-                  <span className="block">动态影像与</span>
-                  <span className="hero-title-secondary mt-[.06em] block text-white/70">创作工具。</span>
+                  <span className="block">视频动画与</span>
+                  <span className="hero-title-secondary mt-[.06em] block text-white/70">
+                    内容创作。
+                  </span>
                 </h1>
+                <p className="hero-title-deck">
+                  王玉 / 视频动画制作 × 流程与技术 × AIGC
+                </p>
+                <div className="hero-title-actions">
+                  <a href="#showreel">
+                    观看 Showreel <span aria-hidden="true">↗</span>
+                  </a>
+                  <a href="#works">
+                    进入项目 <span aria-hidden="true">↓</span>
+                  </a>
+                </div>
                 <svg
                   viewBox="-8 -8 1267.34 349.22"
-                  className="pointer-events-none absolute left-[36%] top-[68%] z-0 w-[88%] max-w-none -rotate-[2deg] overflow-visible md:left-[64%] md:top-[61%] md:w-[88%]"
+                  className="pointer-events-none absolute left-[28%] top-[30%] z-0 w-[88%] max-w-none -rotate-[2deg] overflow-visible md:left-[64%] md:top-[30%] md:w-[88%]"
                   aria-hidden="true"
                 >
                   <path
@@ -624,7 +639,7 @@ export default function Hero() {
               </div>
             </div>
 
-            <div className="hero-supporting mt-7 grid items-end gap-7 lg:grid-cols-[minmax(320px,580px)_auto] lg:justify-between lg:gap-12">
+            <div className="hero-supporting hero-secondary-actions mt-7 grid items-end gap-7 lg:grid-cols-[minmax(320px,580px)_auto] lg:justify-between lg:gap-12">
               <div aria-hidden="true" />
               <div className="flex flex-wrap items-center gap-5 max-[520px]:flex-col max-[520px]:items-start">
                 <Magnetic strength={0.34}>
@@ -632,7 +647,8 @@ export default function Hero() {
                     href="#showreel"
                     className="inline-flex min-h-[52px] items-center gap-5 rounded-[2px] bg-[#f2f1ec] px-5 text-[11px] font-extrabold tracking-[0.06em] text-[#07090a] transition hover:bg-white hover:-translate-y-0.5"
                   >
-                    观看 Showreel <ArrowUpRightIcon className="rotate-90 text-base" />
+                    观看 Showreel{" "}
+                    <ArrowUpRightIcon className="rotate-90 text-base" />
                   </a>
                 </Magnetic>
                 <Magnetic strength={0.28}>
@@ -640,16 +656,18 @@ export default function Hero() {
                     href="#works"
                     className="inline-flex min-h-[52px] items-center gap-5 border-b border-white/40 px-1 text-[11px] font-extrabold tracking-[0.06em] transition hover:border-[#83e2ca] hover:text-[#83e2ca]"
                   >
-                    浏览项目 <ArrowUpRightIcon className="rotate-[135deg] text-sm" />
+                    浏览项目{" "}
+                    <ArrowUpRightIcon className="rotate-[135deg] text-sm" />
                   </a>
                 </Magnetic>
               </div>
             </div>
-
           </div>
 
           <div className="hero-supporting mt-8 flex min-h-11 items-center justify-between border-t border-white/15 pt-4 font-mono text-[9px] font-bold tracking-[0.13em] text-white/50 uppercase">
-            <span className="max-[520px]:hidden">Showreel / 2022—2025 / 60 秒</span>
+            <span className="max-[520px]:hidden">
+              Showreel / 2022—2025 / 64 秒
+            </span>
             {videoEnabled ? (
               <button
                 type="button"
@@ -657,7 +675,10 @@ export default function Hero() {
                 className="ml-auto inline-flex min-h-11 items-center gap-2.5 transition hover:text-[#83e2ca]"
                 aria-label={videoPaused ? "播放背景视频" : "暂停背景视频"}
               >
-                <span className="flex h-3 w-3 items-center justify-center" aria-hidden="true">
+                <span
+                  className="flex h-3 w-3 items-center justify-center"
+                  aria-hidden="true"
+                >
                   {videoPaused ? (
                     <span className="ml-0.5 block h-0 w-0 border-y-[4px] border-y-transparent border-l-[7px] border-l-current" />
                   ) : (

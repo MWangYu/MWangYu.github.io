@@ -12,6 +12,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 1,
     },
-    ...films.map((film) => ({ url: `${SITE_URL}/projects/${film.slug}/`, changeFrequency: "monthly" as const, priority: 0.8 })),
+    ...films.map((film) => ({
+      url: `${SITE_URL}/projects/${film.slug}/`,
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
+    })),
   ];
 }
